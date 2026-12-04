@@ -37,7 +37,7 @@ flowchart LR
 ## Milestones
 - [x] Data download, EDA, time-based split
 - [X] Velocity features + no-future-leak test
-- [ ] Baselines (rules, logistic regression) and CatBoost tracked in MLflow
+- [X] Baselines (rules, logistic regression) and CatBoost tracked in MLflow
 - [ ] Calibration and cost-based thresholds
 - [ ] Redis online features + offline/online parity test
 - [ ] FastAPI `/score`, Docker Compose, load test (p50 / p95 / p99)
