@@ -1,6 +1,6 @@
 # Real-time Fraud Decisioning + LLM Analyst Copilot
 
-Scores a card transaction in real time, decides **approve / review / decline** from the cost of errors, and drafts a case note for the fraud analyst that names the likely fraud pattern with cited sources.
+This project develops a real-time card fraud service that uses fixed score thresholds for approve, review, and decline decisions and drafts cited case notes for analysts
 
 > **Status: in progress.** Built in public: milestones below are ticked as they land, and the Results section is filled with real numbers only.
 
@@ -14,7 +14,7 @@ flowchart LR
   API --> R[(Redis: velocity features)]
   API --> M[CatBoost champion]
   API -.shadow.-> C[LightGBM challenger]
-  M --> D[Cost-based decision]
+  M --> D[Fixed score thresholds]
   D -->|review| CP[Copilot: SHAP signals → RAG over fraud typologies → case note]
   API --> L[(Score log)] --> P[PSI drift report]
 ```
@@ -28,8 +28,8 @@ flowchart LR
 ## Approach
 - **Time-based split:** train on days 0–120, validate on 121–150, test on 151–182. No random split.
 - **Velocity features from the past only:** count / sum per card and device over 1 h · 24 h · 7 d, amount vs the card's usual amount, new device, cards per device. The same definitions run offline and online, and a parity test checks they match.
-- **Model:** CatBoost with calibrated probabilities, compared against a rules baseline and logistic regression.
-- **Decision:** thresholds minimise expected cost from `configs/costs.yaml` (missed fraud vs declined good customer vs manual review), with a review-capacity limit.
+- **Model:** CatBoost outperformed the rules and logistic regression baselines. We evaluated sigmoid calibration on a temporal holdout.
+- **Decision:** the reference policy uses raw CatBoost probabilities and two fixed thresholds from `configs/thresholds.yaml`. Scores at or above the decline threshold trigger a decline. Scores between the review and decline thresholds trigger a review. All remaining transactions are approved.
 - **Serving:** FastAPI `/score` backed by Redis, a p95 latency target under 50 ms, Docker Compose.
 - **Safe model updates:** a challenger model runs in shadow mode; PSI monitors feature and score drift.
 - **Analyst copilot:** for `review` cases, SHAP drivers are mapped to plain-language signals (e.g. *6 transactions in 1 h*, *new device*). Hybrid retrieval (BM25 + embeddings + re-ranker) over fraud-typology notes and public fraud and chargeback documents finds the matching pattern (card testing, account takeover, BIN attack…). A structured case note follows, with citations checked in code. If nothing matches, the copilot says `no_match` instead of guessing.
@@ -39,7 +39,7 @@ flowchart LR
 - [X] Velocity features + no-future-leak test
 - [X] Baselines (rules, logistic regression) and CatBoost tracked in MLflow
 - [x] Evaluate sigmoid calibration on a temporal holdout and compare review capacities at a fixed 1% decline rate
-- [ ] Select approve, review, and decline thresholds based on expected cost and review capacity
+- [x] Compare cost-based policies and select fixed score thresholds using historical capacity targets
 - [ ] Redis online features + offline/online parity test
 - [ ] FastAPI `/score`, Docker Compose, load test (p50 / p95 / p99)
 - [ ] Shadow-mode challenger and PSI drift report

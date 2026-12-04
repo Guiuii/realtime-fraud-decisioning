@@ -1,0 +1,12 @@
+model_run_id: 5204078dc049438cbde4f55413ae2446
+score_column: raw_probability
+reference_days:
+- 121
+- 140
+quantile_method: higher
+review:
+  quantile: 0.97
+  threshold: 0.1837302989273444
+decline:
+  quantile: 0.99
+  threshold: 0.8989767621706151
