@@ -38,7 +38,8 @@ flowchart LR
 - [x] Data download, EDA, time-based split
 - [X] Velocity features + no-future-leak test
 - [X] Baselines (rules, logistic regression) and CatBoost tracked in MLflow
-- [ ] Calibration and cost-based thresholds
+- [x] Evaluate sigmoid calibration on a temporal holdout and compare review capacities at a fixed 1% decline rate
+- [ ] Select approve, review, and decline thresholds based on expected cost and review capacity
 - [ ] Redis online features + offline/online parity test
 - [ ] FastAPI `/score`, Docker Compose, load test (p50 / p95 / p99)
 - [ ] Shadow-mode challenger and PSI drift report
