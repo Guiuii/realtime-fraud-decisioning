@@ -40,7 +40,8 @@ flowchart LR
 - [X] Baselines (rules, logistic regression) and CatBoost tracked in MLflow
 - [x] Evaluate sigmoid calibration on a temporal holdout and compare review capacities at a fixed 1% decline rate
 - [x] Compare cost-based policies and select fixed score thresholds using historical capacity targets
-- [ ] Redis online features + offline/online parity test
+- [x] Implement Redis-backed per-UID counts and sums over 1h, 24h, and 7d and verify offline/online parity
+- [ ] Extend Redis parity to the remaining historical features used by the selected CatBoost model
 - [ ] FastAPI `/score`, Docker Compose, load test (p50 / p95 / p99)
 - [ ] Shadow-mode challenger and PSI drift report
 - [ ] pytest + GitHub Actions CI
